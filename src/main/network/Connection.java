@@ -54,7 +54,7 @@ public class Connection{
             if(listener == newListener && disconnectPending){
                 disconnectPending = false;
                 newListener.onDisconnect();
-            }
+        }
         }
     }
     
@@ -85,7 +85,7 @@ public class Connection{
                     message = MessageSerializer.parse(line);
                 }catch(IllegalArgumentException e){
                     System.err.println("Ignoring invalid message: " + e.getMessage());
-                    continue;
+                    return;
                 }
                 deliver(message);
             }

@@ -53,6 +53,54 @@ public class ConnectionTests{
     }
 
     @Test
+    public void SwitchListener_Test() throws Exception{
+        Message received = null;
+        Recorder listenerAUX = new Recorder();
+        
+        a.send(Message.attack(5, 5));
+        received = listenerB.messages.poll(2, TimeUnit.SECONDS);
+        assertEquals(5, received.getRow());
+        assertEquals(5, received.getCol());
+
+        a.switchListener(listenerAUX);
+        a.send(Message.attack(6, 6));
+        received = listenerB.messages.poll(2, TimeUnit.SECONDS);
+        assertEquals(6, received.getRow());
+        assertEquals(6, received.getCol());
+    }
+    
+    @Test
+    public void Attach_Test() throws Exception{
+        Message received = null;
+        Recorder listenerAUX = new Recorder();
+
+        a.send(Message.attack(1, 1));
+        received = listenerB.messages.poll(2, TimeUnit.SECONDS);
+        assertEquals(1, received.getRow());
+        assertEquals(1, received.getCol());
+        
+        a.detach();
+        a.send(Message.attack(2, 2));
+        b.send(Message.attack(3, 3));
+
+        a.attach(listenerAUX);
+        a.send(Message.attack(4, 4));
+
+        received = listenerB.messages.poll(2, TimeUnit.SECONDS);
+        assertEquals(2, received.getRow());
+        assertEquals(2, received.getCol());
+       
+        received = listenerB.messages.poll(2, TimeUnit.SECONDS);
+        assertEquals(4, received.getRow());
+        assertEquals(4, received.getCol());
+       
+        b.send(Message.attack(6, 6));
+        received = listenerAUX.messages.poll(2, TimeUnit.SECONDS);
+        assertEquals(3, received.getRow());
+        assertEquals(3, received.getCol());
+    }
+
+    @Test
     public void MessageArrives_Test() throws Exception{
         assertTrue(a.send(Message.attack(3,2)), "send reported failure");
 
@@ -74,10 +122,14 @@ public class ConnectionTests{
         Message third = listenerB.messages.poll(2, TimeUnit.SECONDS);
 
         assertNotNull(first);
-        assertNotNull(second);
-        assertNotNull(third);
         assertEquals(0, first.getRow());
+        assertEquals(0, first.getCol());
+
+        assertNotNull(second);
         assertEquals(1, second.getRow());
+        assertEquals(1, second.getCol());
+
+        assertNotNull(third);
         assertEquals(MessageType.SHIPS_READY, third.getType());
     }
 
