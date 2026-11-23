@@ -97,7 +97,7 @@ public class Board{
             throw new IllegalArgumentException("Error: invalid number of ship cells!");
     }
 
-    public void StringToBoard(String layout) throws Exception{
+    public void StringToBoard(String layout){
         if(layout == null || layout.length() != 100)
             throw new IllegalArgumentException("Error: invalid string length!");
         if(!layout.matches("[01]+"))

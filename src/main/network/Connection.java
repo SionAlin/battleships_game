@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class Connection{
+public class Connection implements MessageChannel{
     
     private final Socket socket;
     private final BufferedReader in;
@@ -32,7 +32,7 @@ public class Connection{
     public void switchListener(ConnectionListener listener){
         attach(listener);
     }
-
+    
     public void start(ConnectionListener listener){
         if(reader != null)
             throw new IllegalStateException("Connection already started");
@@ -99,7 +99,8 @@ public class Connection{
             }
         }
     }
-
+    
+    @Override
     public synchronized boolean send(Message message){
         if(closed.get()) return false;
         out.println(MessageSerializer.serialize(message));
@@ -112,7 +113,8 @@ public class Connection{
         }
         return true;
     }
-
+    
+    @Override
     public void close(){
         if(closed.compareAndSet(false, true))
             closeQuietly();
