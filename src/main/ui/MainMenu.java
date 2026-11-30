@@ -2,11 +2,13 @@ package main.ui;
 
 import main.model.*;
 import main.ui.design.*;
-import main.logic.ShipPlacer;
+import main.logic.*;
 import main.logic.player.*;
 import java.io.*;
 import java.awt.*;
 import javax.swing.*;
+import main.network.handshake.HandshakeResult;
+import main.network.protocol.Role;
 
 public class MainMenu{
     
@@ -16,14 +18,21 @@ public class MainMenu{
 
     private ProfileMenu profileMenu;
     private LeaderboardMenu leaderboardMenu;
+
+    private PlayerVSPlayerMenu playerVSPlayerMenu;
     private ShipPlacerMenu shipPlacerMenu;
     private InGameMenu inGameMenu;
 
     private PlayerProfile selected;
-    private PlayerProfile playerProfile, computerProfile;
+    private PlayerProfile playerProfile;
+    private PlayerProfile computerProfile;
+    private PlayerProfile remoteProfile;
     private HumanPlayer playerPlayer = null;
     private AIPlayer computerPlayer = null;
+    private RemotePlayer remotePlayer = null;
     private MatchRecord matchRecord = null;
+
+    private OnlineMatchController onlineController = null;
 
     public MainMenu(){
         int width = 1200;
@@ -45,7 +54,9 @@ public class MainMenu{
         root.add(leaderboardMenu, "LEADERBOARD");
 
         root.add(new PlayerVSComputerMenu(this), "PVC");
-        root.add(new PlayerVSPlayerMenu(this), "PVP");
+
+        playerVSPlayerMenu = new PlayerVSPlayerMenu(this);
+        root.add(playerVSPlayerMenu, "PVP");
 
         shipPlacerMenu = new ShipPlacerMenu(this);
         root.add(shipPlacerMenu, "SHIPPLACER");
@@ -68,8 +79,14 @@ public class MainMenu{
     }
 
     public void setComputer(PlayerProfile profile){
+        clearOnline();
         this.computerProfile = profile;
         this.computerPlayer = new AIPlayer(profile.getPlayerName());
+    }
+    
+    public void setRemote(PlayerProfile profile){
+        this.remoteProfile = profile;
+        this.remotePlayer = new RemotePlayer(profile.getPlayerName());
     }
 
     public PlayerProfile getSelectedProfile(){
@@ -91,19 +108,31 @@ public class MainMenu{
     public AIPlayer getComputerPlayer(){
         return computerPlayer;
     }
+
+    public PlayerProfile getRemoteProfile(){
+        return remoteProfile;
+    }
+
+    public RemotePlayer getRemotePlayer(){
+        return remotePlayer;
+    }
     
+    public Player getOpponentPlayer(){
+        return remotePlayer != null ? remotePlayer : computerPlayer;
+    }
+
     public Player getPlayerOne(){
         if(matchRecord.getPlayerOne().getPlayerName().equals(playerPlayer.getPlayerName()))
             return playerPlayer;
         else
-            return computerPlayer;
+            return getOpponentPlayer();
     }
 
     public Player getPlayerTwo(){
         if(matchRecord.getPlayerTwo().getPlayerName().equals(playerPlayer.getPlayerName()))
             return playerPlayer;
         else
-            return computerPlayer;
+            return getOpponentPlayer();
     }
 
     public MatchRecord getMatchRecord(){
@@ -117,8 +146,41 @@ public class MainMenu{
             return true;
     }
 
+    public OnlineMatchController getOnlineController(){
+        return onlineController;
+    }
+
     public void StartMatch(PlayerProfile profileOne, PlayerProfile profileTwo){
         matchRecord = new MatchRecord(profileOne, profileTwo);
+    }
+
+    public void StartOnlineMatch(HandshakeResult result, PlayerProfile me, PlayerProfile opponent){
+        clearOnline();
+        setPlayer(me);
+        setRemote(opponent);
+
+        if(result.isStartFirst()) StartMatch(me, opponent);
+        else StartMatch(opponent, me);
+
+        boolean isHost = result.getRole() == Role.HOST;
+        OnlineMatchController controller = new OnlineMatchController(result.getConnection(), playerPlayer, remotePlayer, matchRecord, inGameMenu, isHost, result.isStartFirst());
+        inGameMenu.setController(controller); 
+        
+        controller.setOnGameStart(() -> {
+            inGameMenu.Refresh();
+            Show("INGAME");
+        });
+        controller.setOnOpponentLeft(() -> {
+            clearOnline();
+            Show("PVP");
+            JOptionPane.showMessageDialog(Frame, "Your opponent left the match.");
+        });
+
+        onlineController = controller;
+        result.getConnection().attach(controller);
+
+        shipPlacerMenu.Refresh();
+        Show("SHIPPLACER");
     }
     
     public ProfileMenu getProfileMenu(){
@@ -127,6 +189,10 @@ public class MainMenu{
 
     public LeaderboardMenu getLeaderboardMenu(){
         return leaderboardMenu;
+    }
+
+    public PlayerVSPlayerMenu getPlayerVSPlayerMenu(){
+        return playerVSPlayerMenu;
     }
 
     public ShipPlacerMenu getShipPlacerMenu(){
@@ -190,6 +256,14 @@ public class MainMenu{
 
         background.add(centerPanel, BorderLayout.CENTER);
         return background;
+    }
+
+    public void clearOnline(){
+        if(onlineController != null) onlineController.leave();
+        onlineController = null;
+        remotePlayer = null;
+        remoteProfile = null;
+        inGameMenu.setController(null);
     }
 
 }

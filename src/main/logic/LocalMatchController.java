@@ -6,7 +6,7 @@ import main.logic.player.*;
 import java.sql.SQLException;
 import javax.swing.Timer;
 
-public class LocalMatchController{
+public class LocalMatchController implements MatchController{
     
     private final HumanPlayer human;
     private final AIPlayer computer;
@@ -26,7 +26,8 @@ public class LocalMatchController{
         if(computerFirst) computerTurn();
         else view.setAttackEnabled(true);
     }
-
+    
+    @Override
     public void playerShot(int row, int col){
         if(human.fire(computer.getPlayerBoard(), row, col) == ShotResult.ALREADY_SHOT) return;
         view.repaintBoards();

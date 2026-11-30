@@ -38,7 +38,7 @@ public class InGameMenu extends PaperPanel implements MatchView{
 
     private SketchButton menuButton;
     
-    private LocalMatchController controller;
+    private MatchController controller;
     private MatchRecord match = null;
 
     private JPanel body;
@@ -140,6 +140,7 @@ public class InGameMenu extends PaperPanel implements MatchView{
         menuButton = new SketchButton("Main Menu", () -> {
             menu.getProfileMenu().RefreshAll();
             menu.getLeaderboardMenu().Refresh();
+            menu.clearOnline();
             menu.Show("HOME");
         });
         
@@ -155,10 +156,10 @@ public class InGameMenu extends PaperPanel implements MatchView{
     private JPanel BuildPlayerSection(PlayerProfile playerProfile){
         MatchRecord match = menu.getMatchRecord();
         PlayerProfile winner = match.getWinner();
-        Player playerPlayer = menu.getPlayerPlayer();
-        Player computer = menu.getComputerPlayer();
+        Player player = menu.getPlayerPlayer();
+        Player opponent = menu.getOpponentPlayer();
 
-        Player player = playerPlayer.getPlayerName().equals(playerProfile.getPlayerName()) ? playerPlayer : computer;
+        player = player.getPlayerName().equals(playerProfile.getPlayerName()) ? player : opponent;
 
         JPanel section = new JPanel(new BorderLayout());
         section.setOpaque(false);
@@ -240,13 +241,18 @@ public class InGameMenu extends PaperPanel implements MatchView{
     
     public void StartMatch(boolean computerFirst){
         Refresh();
-        controller = new LocalMatchController(
+        LocalMatchController local = new LocalMatchController(
             menu.getPlayerPlayer(), 
             menu.getComputerPlayer(),
             match,
             this
         );
-        controller.startMatch(computerFirst);
+        controller = local;
+        local.startMatch(computerFirst);
+    }
+    
+    public void setController(MatchController controller){
+        this.controller = controller;
     }
 
     @Override

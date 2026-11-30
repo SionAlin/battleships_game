@@ -3,6 +3,7 @@ package main.ui;
 import main.model.*;
 import main.database.*;
 import main.ui.design.*;
+import main.logic.player.*;
 import java.io.*;
 import java.awt.*;
 import java.util.Comparator;
@@ -128,20 +129,34 @@ public class ShipPlacerMenu extends PaperPanel{
         errorLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
         readyButton = new SketchButton("READY", () -> {
-            try{
-                menu.getComputerPlayer().PlaceShips();
-            }catch(Exception e){
-                e.printStackTrace();
-                return;
+            if(menu.getOnlineController() != null){
+                onlineMatch();                
+            }else{
+                localMatch();
             }
-            menu.getInGameMenu().StartMatch(menu.getPlayerSide());
-            menu.Show("INGAME");
         });
         
         bar.add(errorLabel, BorderLayout.CENTER);
         bar.add(readyButton, BorderLayout.EAST);
 
         return bar;
+    }
+    
+    private void localMatch(){
+        try{
+            menu.getComputerPlayer().PlaceShips(); 
+        }catch(Exception e){
+            e.printStackTrace();
+            return;
+        }
+        menu.getInGameMenu().StartMatch(menu.getPlayerSide());
+        menu.Show("INGAME");
+    }
+
+    private void onlineMatch(){
+        readyButton.setEnabled(false);
+        errorLabel.setText("Waiting for the opponent to place the ships!");
+        menu.getOnlineController().shipsPlaced();
     }
     
     private void updateReady(){
@@ -158,6 +173,8 @@ public class ShipPlacerMenu extends PaperPanel{
         readyButton.setEnabled(allPlaced);
         if(allPlaced)
             errorLabel.setText("");
+        else
+            errorLabel.setText("Position Your Ships!");
     }
 
     public void Refresh(){

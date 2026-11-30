@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-public class OnlineMatchController implements ConnectionListener{
+public class OnlineMatchController implements ConnectionListener, MatchController{
 
     private enum Stage{ PLACING, MY_TURN, WAITING_RESULT, OPPONENT_TURN, EXCHANGING, FINISHED }
 
@@ -17,7 +17,7 @@ public class OnlineMatchController implements ConnectionListener{
 
     private final MessageChannel channel;
     private final HumanPlayer player;
-    private final Player opponent; 
+    private final RemotePlayer opponent; 
     private final MatchRecord match;
     private final MatchView view;
     private final boolean isHost;
@@ -40,7 +40,7 @@ public class OnlineMatchController implements ConnectionListener{
     private Runnable onGameStart = () -> {};
     private Runnable onOpponentLeft = () -> {};
     
-    public OnlineMatchController(MessageChannel channel, HumanPlayer player, Player opponent, MatchRecord match, MatchView view, boolean isHost, boolean iStart){
+    public OnlineMatchController(MessageChannel channel, HumanPlayer player, RemotePlayer opponent, MatchRecord match, MatchView view, boolean isHost, boolean iStart){
         this.channel = channel;
         this.player = player;
         this.opponent = opponent;
@@ -64,6 +64,7 @@ public class OnlineMatchController implements ConnectionListener{
         tryStart();
     }
     
+    @Override
     public void playerShot(int row, int col){
         if(stage != Stage.MY_TURN) return;
         if(player.getPlayerBoard().getBoard()[row][col].getPlayerHit() != 0) return;
