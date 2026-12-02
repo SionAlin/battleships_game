@@ -199,19 +199,44 @@ public class LeaderboardMenu extends PaperPanel{
             ? "<font color='#11887B'>(W)</font>" 
             : "<font color='#AC3235'>(L)</font>";
 
+            int oneCorrectHits = 0, oneWrongHits = 0;
+            int twoCorrectHits = 0, twoWrongHits = 0;
+
+            if(one.equals(winner)){
+                oneCorrectHits = 18;
+                twoCorrectHits = matchRecord.getTotalCorrectHits() - oneCorrectHits;
+
+                twoWrongHits = (twoCorrectHits - oneCorrectHits - matchRecord.getTotalWrongHits() + 1) / -2;
+                oneWrongHits = (matchRecord.getTotalWrongHits() - twoWrongHits);
+
+            }else {
+                twoCorrectHits = 18;
+                oneCorrectHits = matchRecord.getTotalCorrectHits() - twoCorrectHits;
+                
+                twoWrongHits = (twoCorrectHits - oneCorrectHits - matchRecord.getTotalWrongHits()) / -2;
+                oneWrongHits = (matchRecord.getTotalWrongHits() - twoWrongHits);
+            }
+            
+            double oneHitRatio = ((double) oneCorrectHits / (oneCorrectHits + oneWrongHits)) * 100;
+            double twoHitRatio = ((double) twoCorrectHits / (twoCorrectHits + twoWrongHits)) * 100;
+
             LocalDateTime startTime = matchRecord.getStartTime();
             LocalDateTime endTime = matchRecord.getEndTime();
             
             int number = list.getModel().getSize() - index;
 
             setText("<html>" + number + ". " 
-                + "<br>"
-                + result + " " + one +  " - " + two
-                + "<br>"
+                + "<br><table>"
+                + "<tr><td>" + result + " " + one +  "</td><td>-</td><td>" + two + "</td></tr>"
+                + "<tr><td>C. Hits: " + oneCorrectHits + "</td><td> </td><td>" + twoCorrectHits + "</td></tr>"
+                + "<tr><td>W. Hits: " + oneWrongHits + "</td><td> </td><td>" + twoWrongHits + "</td></tr>"
+                + "<tr><td>H. Ratio: " + Math.round(oneHitRatio * 100) / 100.0 + "%</td><td> </td><td>" + Math.round(twoHitRatio * 100) / 100.0 + "%</td></tr>"
+                + "</table>"
                 + "<br>Started: " + startTime.format(TIME_FORMAT)
                 + "<br>Ended: " + endTime.format(TIME_FORMAT)
                 + "<br><br>"
-                + "</html>");
+                + "</html>"
+            );
 
             setFont(LIST_FONT);
             setForeground(ink);

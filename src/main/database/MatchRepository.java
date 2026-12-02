@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 public class MatchRepository extends Repository{
 
     public boolean create(MatchRecord match) throws SQLException{
-        String sql = "INSERT INTO matches (player_one_id, player_two_id, winner_id, started_at, ended_at) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO matches (player_one_id, player_two_id, winner_id, total_correct_hits, total_wrong_hits, started_at, ended_at) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         PlayerProfile playerOne = match.getPlayerOne();
         PlayerProfile playerTwo = match.getPlayerTwo();
@@ -21,6 +21,8 @@ public class MatchRepository extends Repository{
         int playerOneId = getId(playerOne.getPlayerName());
         int playerTwoId = getId(playerTwo.getPlayerName());
         int winnerId = getId(winner.getPlayerName());
+        int totalCorrectHits = match.getTotalCorrectHits();
+        int totalWrongHits = match.getTotalWrongHits();
 
         try(Connection conn = getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql)){
@@ -28,8 +30,10 @@ public class MatchRepository extends Repository{
             pstmt.setInt(1, playerOneId);
             pstmt.setInt(2, playerTwoId);
             pstmt.setInt(3, winnerId);
-            pstmt.setObject(4, match.getStartTime());
-            pstmt.setObject(5, match.getEndTime());
+            pstmt.setInt(4, totalCorrectHits);
+            pstmt.setInt(5, totalWrongHits);
+            pstmt.setObject(6, match.getStartTime());
+            pstmt.setObject(7, match.getEndTime());
 
             int rowsAffected = pstmt.executeUpdate();
             return rowsAffected > 0;
@@ -43,7 +47,7 @@ public class MatchRepository extends Repository{
     }
 
     public List<MatchRecord> matchHistory(PlayerProfile player) throws SQLException{
-        String sql = "SELECT id, player_one_id, player_two_id, winner_id, started_at, ended_at FROM matches WHERE player_one_id = ? OR player_two_id = ? ORDER BY id DESC";
+        String sql = "SELECT id, player_one_id, player_two_id, winner_id, total_correct_hits, total_wrong_hits, started_at, ended_at FROM matches WHERE player_one_id = ? OR player_two_id = ? ORDER BY id DESC";
         List<MatchRecord> matches = new ArrayList<>();
         int playerId = getId(player.getPlayerName());
 
@@ -59,6 +63,8 @@ public class MatchRepository extends Repository{
                         getPlayer(rs.getInt("player_one_id")),
                         getPlayer(rs.getInt("player_two_id")),
                         getPlayer(rs.getInt("winner_id")),
+                        rs.getInt("total_correct_hits"),
+                        rs.getInt("total_wrong_hits"),
                         rs.getObject("started_at", LocalDateTime.class),
                         rs.getObject("ended_at", LocalDateTime.class)
                     ));

@@ -11,6 +11,8 @@ CREATE TABLE matches (
     player_one_id BIGINT NOT NULL REFERENCES players(id),
     player_two_id BIGINT NOT NULL REFERENCES players(id),
     winner_id BIGINT NOT NULL REFERENCES players(id),
+    total_correct_hits INT NOT NULL DEFAULT 0,
+    total_wrong_hits INT NOT NULL DEFAULT 0,
     started_at TIMESTAMP NOT NULL DEFAULT now(),
     ended_at TIMESTAMP NOT NULL,
 
