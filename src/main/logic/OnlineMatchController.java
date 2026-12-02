@@ -248,6 +248,8 @@ public class OnlineMatchController implements ConnectionListener, MatchControlle
         stopTimer();
 
         match.setWinner(winnerName);
+        match.setTotalCorrectHits(player.getCorrectHits() + opponent.getCorrectHits());
+        match.setTotalWrongHits(player.getWrongHits() + opponent.getWrongHits());
         if(isHost){
             try{
                 matchRepository.create(match);

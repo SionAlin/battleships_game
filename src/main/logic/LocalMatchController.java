@@ -56,6 +56,8 @@ public class LocalMatchController implements MatchController{
 
     private void finish(String winner){
         match.setWinner(winner);
+        match.setTotalCorrectHits(human.getCorrectHits() + computer.getCorrectHits());
+        match.setTotalWrongHits(human.getWrongHits() + computer.getWrongHits());
         try{
             matchRepository.create(match);
             playerProfileRepository.updateHits(human);
