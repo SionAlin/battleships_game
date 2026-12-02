@@ -165,7 +165,7 @@ public class PlayerVSComputerMenu extends PaperPanel{
         return playersTwoList.getSelectedValue();
     }
 
-    private void Refresh(){
+    public void Refresh(){
         listModel.clear();
         try{
             List<PlayerProfile> profiles = repository.findAll();

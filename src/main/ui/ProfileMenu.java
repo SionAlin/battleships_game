@@ -138,7 +138,10 @@ public class ProfileMenu extends PaperPanel{
         JPanel bar = new JPanel(new BorderLayout());
         bar.setOpaque(false);
 
-        SketchButton backButton = new SketchButton("BACK", () -> menu.Show("HOME"));
+        SketchButton backButton = new SketchButton("BACK", () -> {
+            menu.getPlayerVSComputerMenu().Refresh();
+            menu.Show("HOME");
+        });
         SketchButton selectButton = new SketchButton("SELECT", () -> {
             menu.setSelectedProfile(getSelectedProfile());
             if(menu.getSelectedProfile() != null){

@@ -18,8 +18,9 @@ public class MainMenu{
 
     private ProfileMenu profileMenu;
     private LeaderboardMenu leaderboardMenu;
-
+    private PlayerVSComputerMenu playerVSComputerMenu;
     private PlayerVSPlayerMenu playerVSPlayerMenu;
+
     private ShipPlacerMenu shipPlacerMenu;
     private InGameMenu inGameMenu;
 
@@ -53,7 +54,8 @@ public class MainMenu{
         leaderboardMenu = new LeaderboardMenu(this);
         root.add(leaderboardMenu, "LEADERBOARD");
 
-        root.add(new PlayerVSComputerMenu(this), "PVC");
+        playerVSComputerMenu = new PlayerVSComputerMenu(this);
+        root.add(playerVSComputerMenu, "PVC");
 
         playerVSPlayerMenu = new PlayerVSPlayerMenu(this);
         root.add(playerVSPlayerMenu, "PVP");
@@ -189,6 +191,10 @@ public class MainMenu{
 
     public LeaderboardMenu getLeaderboardMenu(){
         return leaderboardMenu;
+    }
+
+    public PlayerVSComputerMenu getPlayerVSComputerMenu(){
+        return playerVSComputerMenu;
     }
 
     public PlayerVSPlayerMenu getPlayerVSPlayerMenu(){
