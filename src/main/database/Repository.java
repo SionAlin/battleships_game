@@ -11,12 +11,12 @@ import java.util.List;
 
 public class Repository{
 
-    protected static final String DB_URL = System.getenv().getOrDefault("DB_URL", "jdbc:postgresql://localhost:5432/battleship");
-    protected static final String DB_USER = System.getenv().getOrDefault("DB_USER", "battleship");
-    protected static final String DB_PASS = System.getenv().getOrDefault("DB_PASS", "1234");
-
     protected Connection getConnection() throws SQLException{
-        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+        return DriverManager.getConnection(
+            System.getenv().getOrDefault("DB_URL", "jdbc:postgresql://localhost:5432/battleship"),
+            System.getenv().getOrDefault("DB_USER", "battleship"),
+            System.getenv().getOrDefault("DB_PASS", "1234")
+        );
     }
 
     protected int getId(String name) throws SQLException{
